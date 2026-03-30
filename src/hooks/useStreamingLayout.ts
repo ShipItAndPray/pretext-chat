@@ -14,5 +14,5 @@ export function useStreamingLayout(
     }
     const measured = measureMessage(message, config, false);
     onHeightChange?.(measured.outerHeight);
-  }, [config, message, onHeightChange]);
+  }, [config, message, message?.content, onHeightChange]);
 }

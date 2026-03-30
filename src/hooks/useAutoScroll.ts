@@ -1,6 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { type RefObject, useEffect, useMemo, useState } from "react";
 
-export function useAutoScroll(scrollTop: number, scrollHeight: number, viewportHeight: number) {
+export function useAutoScroll(
+  scrollTop: number,
+  scrollHeight: number,
+  viewportHeight: number,
+  containerRef?: RefObject<HTMLDivElement | null>
+) {
   const [autoScroll, setAutoScroll] = useState(true);
 
   const atBottom = useMemo(() => {
@@ -12,6 +17,13 @@ export function useAutoScroll(scrollTop: number, scrollHeight: number, viewportH
       setAutoScroll(true);
     }
   }, [atBottom]);
+
+  // PAC-2: Actually scroll to bottom when autoScroll is true and content grows
+  useEffect(() => {
+    if (autoScroll && containerRef?.current) {
+      containerRef.current.scrollTo({ top: scrollHeight, behavior: "smooth" });
+    }
+  }, [autoScroll, scrollHeight, containerRef]);
 
   return {
     autoScroll,

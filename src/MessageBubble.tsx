@@ -5,10 +5,12 @@ import { getChatDefaults, measureMessage } from "./utils/measureMessage";
 
 export function MessageBubble({
   message,
-  config
+  config,
+  showCursor
 }: {
   message: ChatMessage;
   config?: ChatConfig;
+  showCursor?: boolean;
 }) {
   const resolved = getChatDefaults(config);
   const metrics = measureMessage(message, config, false);
@@ -28,5 +30,22 @@ export function MessageBubble({
     whiteSpace: "pre-wrap"
   };
 
-  return <div style={style}>{message.content}</div>;
+  return (
+    <div style={style}>
+      {message.content}
+      {showCursor ? (
+        <span
+          style={{
+            display: "inline-block",
+            width: 2,
+            height: "1em",
+            marginLeft: 1,
+            background: "currentColor",
+            verticalAlign: "text-bottom",
+            animation: "pretext-cursor-blink 1s step-end infinite"
+          }}
+        />
+      ) : null}
+    </div>
+  );
 }

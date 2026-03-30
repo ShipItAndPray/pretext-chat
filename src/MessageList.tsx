@@ -21,12 +21,13 @@ export function MessageList({
 }) {
   const [scrollTop, setScrollTop] = useState(0);
   const ref = useRef<HTMLDivElement | null>(null);
-  const { heights, offsets, totalHeight, getVisibleRange } = useMessageHeights(messages, config);
+  const { heights, offsets, totalHeight, getVisibleRange, updateMessage } = useMessageHeights(messages, config);
   const range = useMemo(() => getVisibleRange(scrollTop, viewportHeight), [getVisibleRange, scrollTop, viewportHeight]);
   const { autoScroll, atBottom, disableAutoScroll, enableAutoScroll } = useAutoScroll(
     scrollTop,
     totalHeight,
-    viewportHeight
+    viewportHeight,
+    ref
   );
 
   const visible = messages.slice(range.start, range.end);
@@ -63,7 +64,12 @@ export function MessageList({
                 {renderMessage
                   ? renderMessage(message)
                   : message.isStreaming
-                    ? <StreamingMessage message={message} config={config} />
+                    ? <StreamingMessage
+                        message={message}
+                        config={config}
+                        messageIndex={actualIndex}
+                        onHeightChange={updateMessage}
+                      />
                     : <MessageBubble message={message} config={config} />}
               </div>
             );
